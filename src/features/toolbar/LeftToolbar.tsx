@@ -2,6 +2,7 @@ import { BoxSelect, Hand, ImagePlus, MousePointer2, Spline, Type } from 'lucide-
 import type { ToolId } from '../../shared/types';
 import { useDocStore } from '../../store/documentStore';
 import { useUiStore } from '../../store/uiStore';
+import { MOD_KEY } from '../../lib/platform';
 import { importImagesAt } from '../images/importImages';
 
 interface ToolDef {
@@ -37,7 +38,7 @@ export function LeftToolbar() {
         notify('success', '已创建分组，拖动分组可整体移动成员');
         setTool('select');
       } else {
-        notify('info', '请先选择要编组的节点（框选或按住 Ctrl 多选）');
+        notify('info', `请先选择要编组的节点（框选或按住 ${MOD_KEY} 多选）`);
       }
       return;
     }

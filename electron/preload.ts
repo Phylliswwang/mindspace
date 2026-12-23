@@ -1,5 +1,25 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import { IPC, type MindSpaceAPI } from '../src/shared/ipc';
+import {
+  IPC,
+  isMenuCommand,
+  isNativeEditCommand,
+  type MenuCommand,
+  type MindSpaceAPI,
+} from '../src/shared/ipc';
+
+const menuListeners = new Set<(command: MenuCommand) => void>();
+const pendingMenuCommands: MenuCommand[] = [];
+
+// Listen before the renderer has mounted so menu commands triggered while a
+// window is loading (e.g. reopening from the Dock) are not lost.
+ipcRenderer.on(IPC.menuCommand, (_event, command: unknown) => {
+  if (!isMenuCommand(command)) return;
+  if (menuListeners.size === 0) {
+    if (pendingMenuCommands.length < 16) pendingMenuCommands.push(command);
+    return;
+  }
+  for (const listener of menuListeners) listener(command);
+});
 
 const api: MindSpaceAPI = {
   getAppState: () => ipcRenderer.invoke(IPC.getAppState),
@@ -21,6 +41,18 @@ const api: MindSpaceAPI = {
     const listener = (): void => callback();
     ipcRenderer.on(IPC.beforeClose, listener);
     return () => ipcRenderer.removeListener(IPC.beforeClose, listener);
+  },
+  onMenuCommand: (callback) => {
+    menuListeners.add(callback);
+    if (pendingMenuCommands.length > 0) {
+      for (const command of pendingMenuCommands.splice(0)) callback(command);
+    }
+    return () => {
+      menuListeners.delete(callback);
+    };
+  },
+  nativeEdit: (command) => {
+    if (isNativeEditCommand(command)) ipcRenderer.send(IPC.nativeEdit, command);
   },
   confirmClose: () => ipcRenderer.send(IPC.confirmClose),
   cancelClose: () => ipcRenderer.send(IPC.cancelClose),

@@ -21,7 +21,44 @@ export const IPC = {
   confirmClose: 'app:confirm-close',
   cancelClose: 'app:cancel-close',
   beforeClose: 'app:before-close',
+  menuCommand: 'menu:command',
+  nativeEdit: 'app:native-edit',
 } as const;
+
+/** Commands sent from the native macOS application menu to the renderer. */
+export const MENU_COMMANDS = [
+  'new',
+  'open',
+  'save',
+  'saveAs',
+  'undo',
+  'redo',
+  'cut',
+  'copy',
+  'paste',
+  'duplicate',
+  'delete',
+  'selectAll',
+  'zoomIn',
+  'zoomOut',
+  'fitView',
+  'exportPng',
+  'exportPdf',
+  'shortcuts',
+] as const;
+export type MenuCommand = (typeof MENU_COMMANDS)[number];
+
+/** Native text-editing commands executed by the focused webContents. */
+export const NATIVE_EDIT_COMMANDS = ['undo', 'redo', 'cut', 'copy', 'paste', 'delete', 'selectAll'] as const;
+export type NativeEditCommand = (typeof NATIVE_EDIT_COMMANDS)[number];
+
+export function isMenuCommand(value: unknown): value is MenuCommand {
+  return typeof value === 'string' && (MENU_COMMANDS as readonly string[]).includes(value);
+}
+
+export function isNativeEditCommand(value: unknown): value is NativeEditCommand {
+  return typeof value === 'string' && (NATIVE_EDIT_COMMANDS as readonly string[]).includes(value);
+}
 
 export interface RecentProject {
   path: string;
@@ -90,6 +127,8 @@ export interface MindSpaceAPI {
   setTitle(title: string): void;
   setDirty(dirty: boolean): void;
   onBeforeClose(callback: () => void): () => void;
+  onMenuCommand(callback: (command: MenuCommand) => void): () => void;
+  nativeEdit(command: NativeEditCommand): void;
   confirmClose(): void;
   cancelClose(): void;
 }

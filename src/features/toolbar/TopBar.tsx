@@ -31,6 +31,7 @@ import {
   useDocStore,
 } from '../../store/documentStore';
 import { useUiStore } from '../../store/uiStore';
+import { REDO_COMBO, modCombo } from '../../lib/platform';
 import { Logo } from './Logo';
 
 interface TopBarProps {
@@ -182,7 +183,7 @@ export function TopBar({ manager }: TopBarProps) {
                   void manager.saveProjectAs();
                 }}
               >
-                <SaveAll size={14} /> 另存为… <span className="dropdown-shortcut">Ctrl+Shift+S</span>
+                <SaveAll size={14} /> 另存为… <span className="dropdown-shortcut">{modCombo('S', true)}</span>
               </button>
               <div className="dropdown-sep" />
               <div className="dropdown-label">
@@ -240,27 +241,27 @@ export function TopBar({ manager }: TopBarProps) {
 
       <div className="topbar-center">
         <div className="btn-group">
-          <button type="button" className="tb-icon-btn" onClick={() => undo()} disabled={!canUndo} title="撤销 (Ctrl+Z)" aria-label="撤销">
+          <button type="button" className="tb-icon-btn" onClick={() => undo()} disabled={!canUndo} title={`撤销 (${modCombo('Z')})`} aria-label="撤销">
             <Undo2 size={17} />
           </button>
-          <button type="button" className="tb-icon-btn" onClick={() => redo()} disabled={!canRedo} title="重做 (Ctrl+Y)" aria-label="重做">
+          <button type="button" className="tb-icon-btn" onClick={() => redo()} disabled={!canRedo} title={`重做 (${REDO_COMBO})`} aria-label="重做">
             <Redo2 size={17} />
           </button>
         </div>
         <span className="topbar-divider thin" />
         <div className="btn-group">
-          <button type="button" className="tb-icon-btn" onClick={() => rf.zoomOut({ duration: 150 })} title="缩小画布 (Ctrl+-)" aria-label="缩小画布">
+          <button type="button" className="tb-icon-btn" onClick={() => rf.zoomOut({ duration: 150 })} title={`缩小画布 (${modCombo('-')})`} aria-label="缩小画布">
             <ZoomOut size={17} />
           </button>
           <button type="button" className="zoom-value" onClick={() => rf.zoomTo(1, { duration: 150 })} title="重置为 100%（点击）" data-testid="zoom-value">
             {Math.round(zoom * 100)}%
           </button>
-          <button type="button" className="tb-icon-btn" onClick={() => rf.zoomIn({ duration: 150 })} title="放大画布 (Ctrl+=)" aria-label="放大画布">
+          <button type="button" className="tb-icon-btn" onClick={() => rf.zoomIn({ duration: 150 })} title={`放大画布 (${modCombo('=')})`} aria-label="放大画布">
             <ZoomIn size={17} />
           </button>
         </div>
         <div className="btn-group">
-          <button type="button" className="tb-icon-btn" onClick={fitAll} title="适应全部内容 (Ctrl+0)" aria-label="适应全部内容">
+          <button type="button" className="tb-icon-btn" onClick={fitAll} title={`适应全部内容 (${modCombo('0')})`} aria-label="适应全部内容">
             <Maximize size={16} />
           </button>
           <button type="button" className="tb-icon-btn" onClick={fitSelection} title="适应选中内容" aria-label="适应选中内容">
@@ -275,17 +276,17 @@ export function TopBar({ manager }: TopBarProps) {
           <span>{status.label}</span>
         </span>
         <span className="topbar-divider thin" />
-        <button type="button" className="top-btn" onClick={() => void manager.newProject()} title="新建项目 (Ctrl+N)">
+        <button type="button" className="top-btn" onClick={() => void manager.newProject()} title={`新建项目 (${modCombo('N')})`}>
           <FilePlus2 size={15} /> <span>新建</span>
         </button>
-        <button type="button" className="top-btn" onClick={() => void manager.openProject()} title="打开项目 (Ctrl+O)">
+        <button type="button" className="top-btn" onClick={() => void manager.openProject()} title={`打开项目 (${modCombo('O')})`}>
           <FolderOpen size={15} /> <span>打开</span>
         </button>
         <button
           type="button"
           className="top-btn top-btn-primary"
           onClick={() => void manager.saveProject()}
-          title="保存项目 (Ctrl+S)"
+          title={`保存项目 (${modCombo('S')})`}
           data-testid="save-button"
         >
           <Save size={15} /> <span>保存</span>

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Keyboard, X } from 'lucide-react';
 import { useUiStore } from '../../store/uiStore';
+import { MOD_KEY, REDO_KEYS, modKeys } from '../../lib/platform';
 
 interface ShortcutItem {
   keys: string[];
@@ -16,22 +17,22 @@ const GROUPS: ShortcutGroup[] = [
   {
     title: '项目',
     items: [
-      { keys: ['Ctrl', 'N'], label: '新建项目' },
-      { keys: ['Ctrl', 'O'], label: '打开项目' },
-      { keys: ['Ctrl', 'S'], label: '保存项目' },
-      { keys: ['Ctrl', 'Shift', 'S'], label: '另存为' },
+      { keys: modKeys('N'), label: '新建项目' },
+      { keys: modKeys('O'), label: '打开项目' },
+      { keys: modKeys('S'), label: '保存项目' },
+      { keys: modKeys('S', true), label: '另存为' },
     ],
   },
   {
     title: '编辑',
     items: [
-      { keys: ['Ctrl', 'Z'], label: '撤销' },
-      { keys: ['Ctrl', 'Y'], label: '重做' },
-      { keys: ['Ctrl', 'A'], label: '全选节点' },
-      { keys: ['Ctrl', 'C'], label: '复制' },
-      { keys: ['Ctrl', 'X'], label: '剪切' },
-      { keys: ['Ctrl', 'V'], label: '粘贴' },
-      { keys: ['Ctrl', 'D'], label: '复制一份（原位偏移）' },
+      { keys: modKeys('Z'), label: '撤销' },
+      { keys: REDO_KEYS, label: '重做' },
+      { keys: modKeys('A'), label: '全选节点' },
+      { keys: modKeys('C'), label: '复制' },
+      { keys: modKeys('X'), label: '剪切' },
+      { keys: modKeys('V'), label: '粘贴' },
+      { keys: modKeys('D'), label: '复制一份（原位偏移）' },
       { keys: ['Delete'], label: '删除选中节点或连接线' },
       { keys: ['Esc'], label: '退出编辑 / 取消选择 / 回到选择工具' },
     ],
@@ -40,10 +41,10 @@ const GROUPS: ShortcutGroup[] = [
     title: '画布与视图',
     items: [
       { keys: ['滚轮'], label: '缩放画布' },
-      { keys: ['Ctrl', '滚轮'], label: '缩放画布' },
-      { keys: ['Ctrl', '='], label: '放大' },
-      { keys: ['Ctrl', '-'], label: '缩小' },
-      { keys: ['Ctrl', '0'], label: '适应全部内容' },
+      { keys: modKeys('滚轮'), label: '缩放画布' },
+      { keys: modKeys('='), label: '放大' },
+      { keys: modKeys('-'), label: '缩小' },
+      { keys: modKeys('0'), label: '适应全部内容' },
       { keys: ['空格', '拖动'], label: '平移画布' },
       { keys: ['中键', '拖动'], label: '平移画布' },
     ],
@@ -63,12 +64,12 @@ const GROUPS: ShortcutGroup[] = [
 
 const MOUSE_TIPS = [
   '双击空白处：新建文本卡片并进入编辑',
-  '双击卡片：编辑标题与正文；Ctrl + Enter 或点击外部完成',
+  `双击卡片：编辑标题与正文；${MOD_KEY} + Enter 或点击外部完成`,
   '拖动节点四周的圆点：连接到其他节点的锚点',
   '选中连接线后拖动两端端点：重新连接起点或终点',
   '双击连接线或标签：快速修改关系名称',
   '拖动节点四角控制点：调整大小（图片可保持宽高比）',
-  '按住 Ctrl 单击：多选；空白处拖动：框选',
+  `按住 ${MOD_KEY} 单击：多选；空白处拖动：框选`,
 ];
 
 export function ShortcutsDialog() {

@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useDocStore } from '../../store/documentStore';
 import { useUiStore } from '../../store/uiStore';
+import { modCombo } from '../../lib/platform';
 import { Section } from './controls';
 
 /** Layer ordering, duplicate and delete actions shared by all node inspectors. */
@@ -46,7 +47,7 @@ export function ArrangeActions() {
             if (count > 0) notify('success', `已复制 ${count} 个节点`);
           }}
         >
-          <Copy size={14} /> 复制 (Ctrl+D)
+          <Copy size={14} /> 复制 ({modCombo('D')})
         </button>
         <button type="button" className="btn btn-danger-ghost" onClick={() => remove()}>
           <Trash2 size={14} /> 删除

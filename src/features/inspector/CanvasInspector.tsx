@@ -5,6 +5,7 @@ import {
 } from '../../shared/constants';
 import type { CanvasBackground, CanvasNode } from '../../shared/types';
 import { useDocStore } from '../../store/documentStore';
+import { IS_MAC, MOD_KEY, REDO_COMBO } from '../../lib/platform';
 import { ColorField, Section, Segmented, SliderField, Toggle } from './controls';
 
 function nodeTitle(node: CanvasNode): string {
@@ -147,8 +148,8 @@ export function CanvasInspector() {
           <li>双击卡片：编辑标题和正文；Esc 退出编辑</li>
           <li>拖动节点边缘的圆点：连接到其他节点</li>
           <li>空白处拖动：框选；空格 + 拖动 / 鼠标中键：平移</li>
-          <li>滚轮或 Ctrl + 滚轮：缩放画布</li>
-          <li>Ctrl + Z / Ctrl + Y：撤销 / 重做</li>
+          <li>滚轮或 {MOD_KEY} + 滚轮：缩放画布</li>
+          <li>{IS_MAC ? `${MOD_KEY} + Z / ${REDO_COMBO}` : 'Ctrl + Z / Ctrl + Y'}：撤销 / 重做</li>
         </ul>
       </Section>
     </>

@@ -4,7 +4,11 @@ import type { CanvasNode, MindEdge } from '../../shared/types';
 import { useDocStore } from '../../store/documentStore';
 import { useUiStore } from '../../store/uiStore';
 import type { ProjectManager } from '../project/useProjectManager';
+import { isNativeEditCommand, type MenuCommand } from '../../shared/ipc';
+import { IS_MAC, MOD_KEY } from '../../lib/platform';
 import { importImagesAt } from '../images/importImages';
+
+const MAC_MENU_KEYS = new Set(['s', 'o', 'n', 'z', 'a', 'c', 'x', 'v', 'd', '=', '-', '0']);
 
 function isEditableTarget(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
@@ -34,6 +38,9 @@ export function useGlobalShortcuts(manager: ProjectManager): void {
 
       /* ---------------- Ctrl / Cmd combinations ---------------- */
       if (mod && !event.altKey) {
+        // macOS routes these through the native application menu; skip a
+        // duplicate keydown if one still arrives so commands run exactly once.
+        if (IS_MAC && event.metaKey && !event.ctrlKey && MAC_MENU_KEYS.has(key)) return;
         // File operations are safe to trigger even while an input has focus.
         if (key === 's') {
           event.preventDefault();
@@ -166,7 +173,7 @@ export function useGlobalShortcuts(manager: ProjectManager): void {
             ui.notify('success', '已创建分组，拖动分组可整体移动成员');
             ui.setTool('select');
           } else {
-            ui.notify('info', '请先选择要编组的节点（框选或按住 Ctrl 多选）');
+            ui.notify('info', `请先选择要编组的节点（框选或按住 ${MOD_KEY} 多选）`);
           }
           break;
         }
@@ -175,7 +182,88 @@ export function useGlobalShortcuts(manager: ProjectManager): void {
       }
     };
 
+    const onMenuCommand = (command: MenuCommand) => {
+      const ui = useUiStore.getState();
+      const doc = useDocStore.getState();
+      const editable = isEditableTarget(document.activeElement);
+
+      if (editable) {
+        // Native text editing (including contentEditable card fields).
+        if (isNativeEditCommand(command)) {
+          window.mindspace.nativeEdit(command);
+          return;
+        }
+        // Cmd+D only duplicates canvas nodes, never text.
+        if (command === 'duplicate') return;
+      }
+      // Dialogs own their keyboard handling (Esc / Enter).
+      if (ui.confirm || ui.exportDialog.open || ui.shortcutsOpen) return;
+
+      switch (command) {
+        case 'new':
+          void manager.newProject();
+          break;
+        case 'open':
+          void manager.openProject();
+          break;
+        case 'save':
+          void manager.saveProject();
+          break;
+        case 'saveAs':
+          void manager.saveProjectAs();
+          break;
+        case 'undo':
+          doc.undo();
+          break;
+        case 'redo':
+          doc.redo();
+          break;
+        case 'cut':
+          doc.cutSelection();
+          break;
+        case 'copy':
+          doc.copySelection();
+          break;
+        case 'paste':
+          doc.pasteClipboard();
+          break;
+        case 'duplicate':
+          doc.duplicateSelection();
+          break;
+        case 'delete':
+          doc.removeSelected();
+          break;
+        case 'selectAll':
+          doc.selectAll();
+          break;
+        case 'zoomIn':
+          void rf.zoomIn({ duration: 150 });
+          break;
+        case 'zoomOut':
+          void rf.zoomOut({ duration: 150 });
+          break;
+        case 'fitView':
+          void rf.fitView({ padding: 0.18, duration: 220 });
+          break;
+        case 'exportPng':
+          ui.openExport('png');
+          break;
+        case 'exportPdf':
+          ui.openExport('pdf');
+          break;
+        case 'shortcuts':
+          ui.setShortcutsOpen(true);
+          break;
+        default:
+          break;
+      }
+    };
+
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    const offMenuCommand = window.mindspace.onMenuCommand(onMenuCommand);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      offMenuCommand();
+    };
   }, [manager, rf]);
 }

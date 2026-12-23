@@ -1,11 +1,11 @@
 # MindSpace
 
-自由画布式思维导图与知识关系编辑桌面软件（Windows）。用可自由摆放、缩放的文字卡片与图片组织思路，用 16 种语义关系描述知识之间的联系，支持分组、框选、对齐参考线、撤销/重做、自动保存与崩溃恢复，并可把画布导出为 PNG 图片或 PDF 文档（自动分页 / 适应单页）。
+自由画布式思维导图与知识关系编辑桌面软件（Windows / macOS）。用可自由摆放、缩放的文字卡片与图片组织思路，用 16 种语义关系描述知识之间的联系，支持分组、框选、对齐参考线、撤销/重做、自动保存与崩溃恢复，并可把画布导出为 PNG 图片或 PDF 文档（自动分页 / 适应单页）。
 
 - 版本：**1.0.0**
-- 平台：Windows 10/11 x64（NSIS 安装包）
+- 平台：Windows 10/11 x64（NSIS 安装包）；macOS（Apple Silicon arm64 / Intel x64，DMG 安装包，未签名测试版）
 - 技术栈：Electron 45 + React 19 + TypeScript 5.9 + Vite 7 + @xyflow/react 12 + Zustand 5 + immer 11 + html-to-image + jsPDF，打包使用 electron-builder 26
-- 项目文件：单文件 JSON（`.mindspace`），图片以 base64 Data URL 内嵌，不依赖外部图片路径
+- 项目文件：单文件 JSON（`.mindspace`），图片以 base64 Data URL 内嵌，不依赖外部图片路径；Windows 与 macOS 共用同一格式
 
 ---
 
@@ -13,12 +13,16 @@
 
 | 交付物 | 位置 |
 | --- | --- |
-| 完整源码 | `E:\mindspace`（`src/`、`electron/`、`scripts/`、`tests/`、配置文件） |
-| Windows x64 安装包 | `E:\mindspace\release\MindSpace-Setup-1.0.0-x64.exe` |
-| 未打包的绿色目录（验证用） | `E:\mindspace\release\win-unpacked\MindSpace.exe` |
-| E2E 自动化测试 | `E:\mindspace\tests\e2e\`（6 个套件，1385 条断言全部通过） |
+| 完整源码 | 仓库根目录（`E:\mindspace`，含 `src/`、`electron/`、`scripts/`、`tests/`、配置文件） |
+| Windows x64 安装包（原有） | `E:\mindspace\release\MindSpace-Setup-1.0.0-x64.exe` |
+| 未打包的 Windows 目录（验证用） | `E:\mindspace\release\win-unpacked\MindSpace.exe` |
+| macOS arm64 DMG | GitHub Actions Artifact `MindSpace-macOS-arm64`（文件名 `MindSpace-1.0.0-arm64.dmg`）；也可在 Mac 本机执行 `npm run dist:mac:arm64` 生成到 `release/` |
+| macOS x64 DMG | GitHub Actions Artifact `MindSpace-macOS-x64`（文件名 `MindSpace-1.0.0-x64.dmg`）；也可在 Mac 本机执行 `npm run dist:mac:x64` 生成到 `release/` |
+| E2E 自动化测试 | `E:\mindspace\tests\e2e\`（6 个套件，1385 条断言全部通过；在 Windows 本机执行） |
 
-安装：双击 `MindSpace-Setup-1.0.0-x64.exe`，按向导选择安装目录（默认按用户安装，无需管理员权限；可勾选创建桌面与开始菜单快捷方式）。安装包未做代码签名，首次运行若出现 SmartScreen 提示，请选择“更多信息 → 仍要运行”。
+Windows 安装：双击 `MindSpace-Setup-1.0.0-x64.exe`，按向导选择安装目录（默认按用户安装，无需管理员权限；可勾选创建桌面与开始菜单快捷方式）。安装包未做代码签名，首次运行若出现 SmartScreen 提示，请选择“更多信息 → 仍要运行”。
+
+macOS 安装：DMG 由 GitHub Actions 的 macOS Runner（或你自己的 Mac）生成，托管在 Actions Artifact 中；下载、架构选择与首次启动步骤见 [3.3 节](#33-github-actions-云端构建与下载-dmg无需-mac) 和 [3.4 节](#34-macos-安装与首次启动未签名测试版)。
 
 ---
 
@@ -131,13 +135,15 @@
 | 鼠标 | `Ctrl` + 单击 / 空白处拖动 | 多选 / 框选 |
 | 鼠标 | 拖动锚点 / 重连端点 | 创建连接线 / 修改连接线起点或终点 |
 
+> macOS 下所有 `Ctrl` 组合键对应 `Command`（界面显示为 `⌘`），`Shift` 显示为 `⇧`，重做使用 `⇧⌘Z`（同时兼容 `⌘Y`）；顶部菜单栏提供“文件 / 编辑 / 视图 / 窗口 / 帮助”原生 macOS 菜单（可用 `⌘/` 打开快捷键说明）。在输入框或卡片文本编辑状态下，`⌘C / ⌘X / ⌘V / ⌘Z / ⌘A` 等仍按系统原生文本编辑处理。
+
 > 在输入框、文本域、下拉框或卡片内联编辑状态下，上表除 `Ctrl+S / Ctrl+O / Ctrl+N / Ctrl+Shift+S` 之外的快捷键不会触发，避免影响正常输入。
 
 ---
 
 ## 3. 快速开始
 
-环境要求：Windows 10/11 x64，Node.js ≥ 20（开发时使用 Node 24），npm。
+通用环境要求：Node.js ≥ 20（开发时使用 Node 24）、npm。Windows 打包使用 Windows x64；macOS 本机打包需要 macOS（Apple Silicon 或 Intel 均可生成两种架构的 DMG）。
 
 ```powershell
 cd E:\mindspace
@@ -147,14 +153,18 @@ npm run build        # 类型检查 + 打包主进程/预加载 + 构建渲染�
 npm start            # 以生产构建启动 Electron（先执行 npm run build）
 npm run typecheck    # 仅 TypeScript 严格类型检查（渲染进程与 Node 侧两个 tsconfig）
 npm run test:e2e     # 先 build，再运行全部 6 个 Playwright Electron E2E 套件
-npm run icon         # 由 build/icon.png 生成 build/icon.ico
-npm run dist         # 构建并打包 Windows x64 NSIS 安装包到 release/
-npm run dist:dir     # 构建并输出未打包目录 release/win-unpacked/
+npm run icon         # Windows 图标：由 build/icon.png 生成 build/icon.ico
+npm run icon:mac     # macOS 图标：生成 build/icon.icns（Windows/macOS 均可运行，无需 iconutil）
+npm run dist         # 构建并打包 Windows x64 NSIS 安装包到 release/（原配置保持不变）
+npm run dist:dir     # 构建并输出 Windows 未打包目录 release/win-unpacked/
+npm run dist:mac     # [在 macOS 上运行] 同时生成 arm64 与 x64 两个 DMG
+npm run dist:mac:arm64
+npm run dist:mac:x64
 ```
 
-### 打包与镜像
+### 3.1 Windows 打包（原有配置，保持不变）
 
-`electron-builder.yml` 已配置 `electronDownload.mirror` 指向 npmmirror；如网络受限，可在 PowerShell 中显式设置环境变量后打包：
+`electron-builder.yml` 中原有的 `win` / `nsis` 配置完整保留；`npm run dist` 仍输出 `release/MindSpace-Setup-1.0.0-x64.exe`。`electron-builder.yml` 已配置 `electronDownload.mirror` 指向 npmmirror；如网络受限，可在 PowerShell 中显式设置环境变量后打包：
 
 ```powershell
 $env:ELECTRON_MIRROR='https://npmmirror.com/mirrors/electron/'
@@ -162,13 +172,69 @@ $env:ELECTRON_BUILDER_BINARIES_MIRROR='https://npmmirror.com/mirrors/electron-bu
 npm run dist
 ```
 
-说明：当前打包环境为 Windows 11 ARM64，产物目标为 `win x64` 的 NSIS 安装包（`arch: x64`），由 electron-builder 交叉构建完成；安装包经静默安装 / 启动 / 卸载验证。
+说明：当前 Windows 打包环境为 Windows 11 ARM64，产物目标为 `win x64` 的 NSIS 安装包（`arch: x64`），由 electron-builder 交叉构建完成；安装包经静默安装 / 启动 / 卸载验证。
 
-打包要点（`electron-builder.yml`）：
+Windows 打包要点（`electron-builder.yml`）：
 
 - `asar: true`、`compression: maximum`，仅打包 `dist/`、`dist-electron/` 与 `package.json`（依赖已由 Vite/esbuild 打进产物，运行时无需 `node_modules`）
 - `nsis`：向导式安装（`oneClick: false`）、允许修改安装目录、允许提权、按用户安装、创建桌面与开始菜单快捷方式、卸载时保留用户数据（`deleteAppDataOnUninstall: false`）、安装界面语言简体中文优先
 - 产物：`release/MindSpace-Setup-1.0.0-x64.exe`（及 `.blockmap`、`release/win-unpacked/`、`release/builder-debug.yml`）
+
+### 3.2 macOS 打包（Mac 本机）
+
+在 macOS 终端执行：
+
+```bash
+git clone https://github.com/Phylliswwang/mindspace.git
+cd mindspace
+npm ci
+npm run dist:mac          # 同时生成 arm64 与 x64
+# 或者只构建一种架构：
+npm run dist:mac:arm64    # Apple Silicon
+npm run dist:mac:x64      # Intel
+```
+
+macOS 打包配置（`electron-builder.yml` 新增 `mac` / `dmg`，不改动 `win` / `nsis`）：
+
+- `mac.target`：`dmg`，架构 `arm64` 与 `x64`
+- `mac.icon`：`build/icon.icns`（由 `npm run icon:mac` 生成，包含 16/32/64/128/256/512/1024 多尺寸 PNG 表示）
+- `mac.identity: "-"`：显式使用 **ad-hoc 签名**（不需要 Apple 开发者证书也能在 Apple Silicon 上启动）
+- `hardenedRuntime: false`、`gatekeeperAssess: false`：避免 ad-hoc 签名与强化运行时/库校验冲突导致应用无法启动
+- `dmg.artifactName`：`MindSpace-${version}-${arch}.${ext}`；`dmg.writeUpdateInfo: false`（不生成自动更新元数据）
+- 产物：`release/MindSpace-1.0.0-arm64.dmg`、`release/MindSpace-1.0.0-x64.dmg`，以及 `release/mac-arm64/`、`release/mac/` 未打包目录
+
+说明：Windows 无法在本地生成或验证 DMG（需要 macOS 的 `hdiutil` / `codesign` 等工具），因此在 Windows 上只完成源码、图标与配置；实际 DMG 由 GitHub Actions 的 macOS Runner（推荐）或你自己的 Mac 生成。当前为**未签名 / 未公证测试版本**，正式对外分发前需要 Apple Developer ID 证书并配置 notarization。
+
+### 3.3 GitHub Actions 云端构建与下载 DMG（无需 Mac）
+
+工作流文件：`.github/workflows/build-macos.yml`。使用 GitHub 托管的 `macos-latest` Runner 矩阵构建 `arm64` 与 `x64`：
+
+- 自动 checkout，安装 Node.js 24 并启用 npm cache
+- `npm ci` 自动安装依赖
+- 每种架构执行 `npm run dist:mac:${arch}`：依次完成类型检查、主进程/预加载构建、渲染进程构建、electron-builder 生成 DMG
+- 使用 `file` 与 `shasum -a 256` 校验生成的 DMG
+- 以 Artifact 形式上传：`MindSpace-macOS-arm64`、`MindSpace-macOS-x64`（保留 30 天）；Artifact 为 zip 压缩包，解压后即 `.dmg`
+
+触发方式：
+
+1. **手动触发（推荐）**：打开 GitHub 仓库页面 → `Actions` → 左侧选择 **Build macOS DMG** → 点击 **Run workflow** → Branch 选择 `main` → 点击绿色的 **Run workflow**。注意：`workflow_dispatch` 只能触发默认分支（本仓库为 `main`）上存在的工作流文件，因此需先把包含该工作流的改动推送到 `main`。
+2. **自动触发**：推送到 `main` 且改动涉及 `electron/**`、`src/**`、`scripts/**`、`build/icon.icns`、`electron-builder.yml`、`package.json`、`package-lock.json` 或工作流文件本身时自动运行。
+
+下载 DMG：进入对应的工作流运行页面，等待 `Build macOS arm64 DMG` 与 `Build macOS x64 DMG` 两个任务都变成绿色对勾；在页面底部 **Artifacts** 区域点击 `MindSpace-macOS-arm64.zip` 或 `MindSpace-macOS-x64.zip` 下载（需登录 GitHub 账号），解压得到 `MindSpace-1.0.0-arm64.dmg` / `MindSpace-1.0.0-x64.dmg`。该工作流只上传 Actions Artifact，不会自动创建 GitHub Release。
+
+### 3.4 macOS 安装与首次启动（未签名测试版）
+
+1. 确认 Mac 架构：Apple Silicon（M1 / M2 / M3 / M4 等）下载 `MindSpace-1.0.0-arm64.dmg`；Intel Mac 下载 `MindSpace-1.0.0-x64.dmg`。
+2. 双击打开 `.dmg`，将 `MindSpace` 拖入 `Applications`（应用程序）文件夹，然后推出磁盘映像。
+3. 首次启动若出现“无法打开，因为无法验证开发者”或类似提示：
+   - 在“应用程序”中右键点击 `MindSpace` → 选择 **打开** → 在弹窗中再次点击 **打开**；
+   - 或进入 **系统设置 → 隐私与安全性**，在底部安全提示处点击 **仍要打开**；
+   - 若仍提示“已损坏，无法打开”或应用被隔离属性阻止（未签名/未公证版本的常见情况），可在终端执行：
+     ```bash
+     xattr -dr com.apple.quarantine /Applications/MindSpace.app
+     ```
+     然后重新打开应用。该命令仅移除你信任应用的隔离属性。
+4. macOS 上应用数据位于 `~/Library/Application Support/MindSpace`（`settings.json` 记录最近项目，`recovery.json` 保存崩溃恢复快照）；关闭窗口后应用会驻留 Dock，点击 Dock 图标可重新打开窗口，`⌘Q` 退出应用。`.mindspace` 项目文件与 Windows 版完全相同，可互相拷贝打开。
 
 ---
 
@@ -177,20 +243,21 @@ npm run dist
 ```
 E:\mindspace
 ├─ electron/
-│  ├─ main.ts                 # 主进程：窗口创建、安全策略、关闭前冲刷、IPC 注册
-│  ├─ preload.ts              # 预加载：contextBridge 白名单暴露 window.mindspace
+│  ├─ main.ts                 # 主进程：窗口创建、安全策略、关闭前冲刷、IPC 注册、macOS 原生菜单与退出生命周期
+│  ├─ preload.ts              # 预加载：contextBridge 暴露 window.mindspace，缓冲/转发 macOS 菜单命令
 │  └─ ipc/files.ts            # 文件 IPC：打开/保存/另存/恢复快照/最近项目/选图/导出写盘/原子写入
 ├─ src/
 │  ├─ main.tsx / App.tsx      # 渲染进程入口与布局
 │  ├─ shared/
 │  │  ├─ types.ts             # 文档、节点、连接线、导出等类型定义（schema v1）
 │  │  ├─ constants.ts         # 卡片/关系/样式预设、默认值、上限常量
-│  │  └─ ipc.ts               # IPC 通道名、请求/响应类型、MindSpaceAPI 接口
+│  │  └─ ipc.ts               # IPC 通道名、菜单/原生编辑命令、请求/响应类型、MindSpaceAPI 接口
 │  ├─ store/
 │  │  ├─ documentStore.ts     # 文档状态 + 全部编辑动作 + 撤销/重做 + 剪贴板 + 分组
 │  │  └─ uiStore.ts           # UI 状态：工具、编辑目标、参考线、对话框、Toast、导出选项
 │  ├─ lib/
 │  │  ├─ project.ts           # .mindspace 解析、字段归一化/校验、序列化
+│  │  ├─ platform.ts          # 渲染进程平台识别：Ctrl / ⌘、Shift / ⇧ 快捷键显示
 │  │  ├─ geometry.ts / color.ts / image.ts / id.ts / debug.ts
 │  ├─ features/
 │  │  ├─ toolbar/             # TopBar、LeftToolbar、Logo
@@ -198,19 +265,20 @@ E:\mindspace
 │  │  ├─ inspector/           # Inspector 及画布/卡片/图片/分组/连接线/多选 子面板与通用控件
 │  │  ├─ project/             # useProjectManager（打开/保存/自动保存/恢复/关闭冲刷）
 │  │  ├─ export/              # ExportDialog、ExportStage（静态渲染舞台）、exporter（PNG/PDF）
-│  │  ├─ shortcuts/           # useGlobalShortcuts
+│  │  ├─ shortcuts/           # useGlobalShortcuts（键盘快捷键 + macOS 菜单命令路由）
 │  │  ├─ images/importImages.ts
 │  │  └─ dialogs/             # ConfirmDialog、ShortcutsDialog、Toast
 │  └─ styles/global.css       # 全部界面样式
-├─ scripts/                   # build-electron.mjs、dev.mjs、make-icon.mjs
-├─ build/                     # icon.png / icon.ico
+├─ scripts/                   # build-electron.mjs、dev.mjs、make-icon.mjs、make-mac-icon.mjs
+├─ build/                     # icon.png / icon.ico / icon.icns
+├─ .github/workflows/         # build-macos.yml：GitHub Actions macOS arm64 / x64 DMG 云端构建
 ├─ tests/e2e/
 │  ├─ lib.mjs                 # 启动器、断言、像素/PDF 校验、鼠标操作辅助
 │  ├─ run.mjs                 # 套件运行器（支持 --suite=a,b 过滤）
 │  ├─ smoke.mjs / _packaged.mjs
 │  └─ suites/                 # cards / edges / groups-images / canvas-tools / project / export
 ├─ dist/ dist-electron/       # 构建产物（渲染进程 / 主进程与预加载）
-├─ release/                   # 安装包与未打包目录
+├─ release/                   # Windows 安装包与未打包目录；Mac 本机打包时也输出 DMG 到此
 ├─ electron-builder.yml / vite.config.ts / tsconfig*.json / package.json
 ```
 
@@ -299,20 +367,27 @@ E:\mindspace
 
 关系类型 `relation.type` 取值：`subordinate`（从属关系）、`inclusion`（包含关系）、`parallel`（并列关系）、`composition`（组成关系）、`causality`（因果关系）、`derivation`（推导关系）、`contrast`（对比关系）、`association`（关联关系）、`example`（举例说明）、`explanation`（解释说明）、`evidence`（支持论据）、`rebuttal`（反驳关系）、`precondition`（前置条件）、`sequence`（时间顺序）、`citation`（引用关系）、`custom`（自定义关系）。
 
-应用数据（`app.getPath('userData')`，Windows 下为 `%APPDATA%\MindSpace`）：
+应用数据（`app.getPath('userData')`）：
+
+- Windows：`%APPDATA%\MindSpace`
+- macOS：`~/Library/Application Support/MindSpace`
+
+文件内容：
 
 - `settings.json`：最近项目列表（最多 10 条）与最后打开路径
 - `recovery.json`：未保存内容的崩溃恢复快照（保存成功后清除）
+
+> `.mindspace` 文件结构与 `schemaVersion: 1` 在 Windows 与 macOS 上完全一致；最近项目列表只保存各平台本地路径，因此“最近打开”记录不会跨平台直接迁移，但项目文件本身可以直接拷贝打开。
 
 ---
 
 ## 6. 安全与进程边界
 
 - `BrowserWindow.webPreferences`：`contextIsolation: true`、`nodeIntegration: false`、`sandbox: true`、`webSecurity: true`。渲染进程没有任何 Node.js 权限。
-- 预加载脚本 `electron/preload.ts` 通过 `contextBridge.exposeInMainWorld('mindspace', …)` 仅暴露 `MindSpaceAPI` 白名单方法（见 `src/shared/ipc.ts`）；所有文件读写都在主进程 `electron/ipc/files.ts` 中完成，并校验参数类型与路径。
+- 预加载脚本 `electron/preload.ts` 通过 `contextBridge.exposeInMainWorld('mindspace', …)` 仅暴露 `MindSpaceAPI` 白名单方法（见 `src/shared/ipc.ts`）；所有文件读写都在主进程 `electron/ipc/files.ts` 中完成，并校验参数类型与路径。macOS 菜单命令（`onMenuCommand`）与原生文本编辑请求（`nativeEdit`）同样经过白名单校验。
 - 禁止打开新窗口（`setWindowOpenHandler` 一律 deny）与 webview（`will-attach-webview` 阻止）；`will-navigate` 仅允许开发服务器或本地 `file://` 应用页面。
-- 移除默认应用菜单（`Menu.setApplicationMenu(null)`），全部快捷键由渲染进程统一处理。
-- 打开/保存/选图均通过主进程 `dialog` 完成；写入使用原子写入；关闭流程由主进程与渲染进程握手（`before-close` → `confirm-close` / `cancel-close`）。
+- Windows 保持 `Menu.setApplicationMenu(null)`，全部快捷键由渲染进程统一处理；macOS 注册原生中文应用菜单（MindSpace / 文件 / 编辑 / 视图 / 窗口 / 帮助），菜单项只发送受控命令给渲染进程。编辑类命令在输入框或卡片编辑态调用 `webContents` 的原生文本编辑，否则执行画布节点操作，避免菜单加速键与画布快捷键重复触发。
+- 打开/保存/选图均通过主进程 `dialog` 完成；写入使用原子写入；关闭流程由主进程与渲染进程握手（`before-close` → `confirm-close` / `cancel-close`）。macOS 上关闭最后一个窗口后应用驻留 Dock（`activate` 时重建窗口），`⌘Q` 退出应用；关闭前仍会冲刷保存，保存失败会取消退出。
 
 ---
 
@@ -348,20 +423,25 @@ node tests/e2e/_packaged.mjs [exePath]        # 启动 release/win-unpacked/Mind
 
 说明：由于自动化环境无法操作用户本机的真实系统文件对话框，套件通过上述 `MINDSPACE_TEST_DIR` 钩子走确定性路径；原生系统对话框的样式与系统集成（以及 NSIS 安装向导界面）不在自动化断言范围内，安装包通过静默安装 + 启动打包后的 `MindSpace.exe`（`_packaged.mjs`）+ 卸载流程单独验证。
 
+macOS 说明：现有 6 个 E2E 套件针对 Windows 的 `Ctrl` 文案与键盘按键编写，未在 macOS Runner 上运行；macOS 版本由 `.github/workflows/build-macos.yml` 在真实 macOS Runner 上完成类型检查、构建、ad-hoc 签名与 DMG 产物校验。Windows 本机回归仍覆盖全部 1385 条断言，以确保新增平台适配没有破坏原有功能。
+
 测试残留清理：每个通过的套件结束后，运行器会自动删除本次运行创建的临时测试目录（位于系统 `%TEMP%\mindspace-e2e-*`）与空的 Playwright 产物目录；失败的套件会保留临时目录便于排查。`_packaged.mjs` 同样在退出前清理自己的临时目录。
 
 ---
 
 ## 8. 已知问题与限制
 
-1. **安装包未签名**：Windows SmartScreen 可能提示“未知发布者”，需手动选择“仍要运行”；安装/卸载会触发 UAC 提示（允许提权，按用户安装）。
+1. **安装包未签名**：
+   - Windows：SmartScreen 可能提示“未知发布者”，需手动选择“仍要运行”；安装/卸载会触发 UAC 提示（允许提权，按用户安装）。
+   - macOS：仅使用 ad-hoc 签名，未使用 Apple Developer ID 签名也未公证；首次打开可能触发 Gatekeeper 提示，需要右键“打开”或到“系统设置 → 隐私与安全性”中允许，必要时执行 `xattr -dr com.apple.quarantine /Applications/MindSpace.app`（详见 3.4 节）。如需正式分发，应配置 Apple Developer ID 证书与 notarization。
 2. **PDF 为位图页面**：PDF 每一页都是高分辨率位图渲染（非矢量文字）。自动分页按页面大小对画布切片，跨越页面边界的节点/文字/连接线会被页缝切开；需要完整单页展示时请选择“适应单页”。内容极大时导出器会自动降低倍率并给出提示。导出文件名精确到分钟（`YYYYMMDD-HHmm`），同一分钟内重复导出同名文件会被覆盖。
 3. **撤销/重做与选中的细节**：撤销/重做后连接线不保留选中状态；撤销“删除”不会重新选中被恢复的节点；连续调整同一属性在 1 秒内合并为一步撤销。
 4. **拖动阈值**：节点拖动阈值为 1px，自动化快速合成拖动可能产生 1–3px 的偏差；连接拖拽接近画布边缘 40px 内会触发自动平移（E2E 辅助函数已加入对罕见视口漂移的恢复保护）。
 5. **框选为完全包含模式**：采用 React Flow 默认 `SelectionMode.Full`，只有完全落在框选矩形内的节点才会被选中。
 6. **分组是可视框架**：成员通过 `memberIds` 记录并由分组驱动一起移动；单独拖动成员或框选不会自动改变成员关系，成员维护通过分组/取消分组完成。
 7. **对损坏文件的宽容解析**：手工编辑或损坏的 `.mindspace` 中缺失、非法的字段会回退到默认值而不是报错拒绝打开；若需要严格校验可查看 `src/lib/project.ts` 的归一化规则。
-8. **平台与窗口**：仅针对 Windows x64 打包；单窗口单项目，无多标签页 / 多窗口分屏；不支持 macOS / Linux 安装包。
+8. **平台与窗口**：支持 Windows x64（NSIS `.exe`）与 macOS arm64 / x64（分别打包的两个 DMG，非 universal 通用包）；Linux 未配置安装包。单窗口单项目，无多标签页 / 多窗口分屏；macOS 关闭窗口后应用驻留 Dock，需使用 `⌘Q` 完全退出。
 9. **原生对话框未纳入自动化**：见第 7 节说明。
 10. **历史与图片上限**：撤销历史上限 100 步；单张图片 ≤ 30MB、最长边超过 2560px 时自动等比缩小后内嵌；图片以 base64 存储，大量高分辨率图片会显著增大 `.mindspace` 文件体积。
 11. **无自动布局 / 无模板库**：节点位置完全由用户自由摆放，不提供一键自动排版、主题模板或云同步。
+12. **macOS 构建环境限制**：DMG 只能在 macOS 上生成（当前通过 GitHub Actions 的 `macos-latest` Runner）；Windows 本机无法直接产出或运行 macOS 构建。GitHub Actions Artifact 保留 30 天且需要登录 GitHub 下载，工作流不会自动上传到 Release。

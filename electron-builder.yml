@@ -36,3 +36,21 @@ nsis:
     - zh_CN
     - en_US
   language: "2052"
+mac:
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+  icon: build/icon.icns
+  category: public.app-category.productivity
+  artifactName: MindSpace-${version}-${arch}.${ext}
+  # Ad-hoc signing keeps both arm64 and x64 builds launchable without an Apple
+  # Developer ID certificate. Replace with a real identity for distribution.
+  identity: "-"
+  hardenedRuntime: false
+  gatekeeperAssess: false
+dmg:
+  title: MindSpace ${version}
+  artifactName: MindSpace-${version}-${arch}.${ext}
+  writeUpdateInfo: false

@@ -15,8 +15,12 @@
     "build": "npm run typecheck && npm run build:electron && npm run build:renderer",
     "start": "electron .",
     "icon": "node scripts/make-icon.mjs",
+    "icon:mac": "node scripts/make-mac-icon.mjs",
     "dist": "npm run build && electron-builder --win nsis --x64",
     "dist:dir": "npm run build && electron-builder --win --x64 --dir",
+    "dist:mac": "npm run build && electron-builder --mac dmg --arm64 --x64",
+    "dist:mac:arm64": "npm run build && electron-builder --mac dmg --arm64",
+    "dist:mac:x64": "npm run build && electron-builder --mac dmg --x64",
     "test:e2e": "npm run build && node tests/e2e/run.mjs"
   },
   "dependencies": {

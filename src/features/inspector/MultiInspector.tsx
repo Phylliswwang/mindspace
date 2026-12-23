@@ -16,6 +16,7 @@ import { CARD_BACKGROUND_SWATCHES } from '../../shared/constants';
 import type { CanvasNode, MindEdge } from '../../shared/types';
 import { useDocStore } from '../../store/documentStore';
 import { useUiStore } from '../../store/uiStore';
+import { MOD_KEY, modCombo } from '../../lib/platform';
 import { ColorField, Section } from './controls';
 
 export function MultiInspector({ nodes, edges }: { nodes: CanvasNode[]; edges: MindEdge[] }) {
@@ -44,7 +45,7 @@ export function MultiInspector({ nodes, edges }: { nodes: CanvasNode[]; edges: M
     <>
       <Section title={`已选择 ${nodes.length} 个节点${edges.length ? `、${edges.length} 条连接线` : ''}`}>
         <div className="insp-note">
-          按住 Ctrl 单击可增减选择；拖动任意一个选中的节点可同时移动全部选中节点。
+          按住 {MOD_KEY} 单击可增减选择；拖动任意一个选中的节点可同时移动全部选中节点。
         </div>
       </Section>
 
@@ -145,7 +146,7 @@ export function MultiInspector({ nodes, edges }: { nodes: CanvasNode[]; edges: M
               if (count > 0) notify('success', `已复制 ${count} 个节点（保留内部连线）`);
             }}
           >
-            <Copy size={14} /> 复制 (Ctrl+D)
+            <Copy size={14} /> 复制 ({modCombo('D')})
           </button>
           <button type="button" className="btn btn-danger-ghost" onClick={() => removeSelected()}>
             <Trash2 size={14} /> 删除选中
