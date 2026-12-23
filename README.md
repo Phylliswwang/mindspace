@@ -16,13 +16,13 @@
 | 完整源码 | 仓库根目录（`E:\mindspace`，含 `src/`、`electron/`、`scripts/`、`tests/`、配置文件） |
 | Windows x64 安装包（原有） | `E:\mindspace\release\MindSpace-Setup-1.0.0-x64.exe` |
 | 未打包的 Windows 目录（验证用） | `E:\mindspace\release\win-unpacked\MindSpace.exe` |
-| macOS arm64 DMG | GitHub Actions Artifact `MindSpace-macOS-arm64`（文件名 `MindSpace-1.0.0-arm64.dmg`）；也可在 Mac 本机执行 `npm run dist:mac:arm64` 生成到 `release/` |
-| macOS x64 DMG | GitHub Actions Artifact `MindSpace-macOS-x64`（文件名 `MindSpace-1.0.0-x64.dmg`）；也可在 Mac 本机执行 `npm run dist:mac:x64` 生成到 `release/` |
+| macOS arm64 DMG | GitHub Release `v1.0.0` 附件 `MindSpace-1.0.0-arm64.dmg`（也可从 Actions Artifact `MindSpace-macOS-arm64` 获取，或在 Mac 本机执行 `npm run dist:mac:arm64` 生成到 `release/`） |
+| macOS x64 DMG | GitHub Release `v1.0.0` 附件 `MindSpace-1.0.0-x64.dmg`（也可从 Actions Artifact `MindSpace-macOS-x64` 获取，或在 Mac 本机执行 `npm run dist:mac:x64` 生成到 `release/`） |
 | E2E 自动化测试 | `E:\mindspace\tests\e2e\`（6 个套件，1385 条断言全部通过；在 Windows 本机执行） |
 
 Windows 安装：双击 `MindSpace-Setup-1.0.0-x64.exe`，按向导选择安装目录（默认按用户安装，无需管理员权限；可勾选创建桌面与开始菜单快捷方式）。安装包未做代码签名，首次运行若出现 SmartScreen 提示，请选择“更多信息 → 仍要运行”。
 
-macOS 安装：DMG 由 GitHub Actions 的 macOS Runner（或你自己的 Mac）生成，托管在 Actions Artifact 中；下载、架构选择与首次启动步骤见 [3.3 节](#33-github-actions-云端构建与下载-dmg无需-mac) 和 [3.4 节](#34-macos-安装与首次启动未签名测试版)。
+macOS 安装：DMG 由 GitHub Actions 的 macOS Runner（或你自己的 Mac）生成，已作为附件发布到 GitHub Release `v1.0.0`，同时保留在 Actions Artifact 中；下载、架构选择与首次启动步骤见 [3.3 节](#33-github-actions-云端构建与下载-dmg无需-mac) 和 [3.4 节](#34-macos-安装与首次启动未签名测试版)。
 
 ---
 
@@ -214,13 +214,17 @@ macOS 打包配置（`electron-builder.yml` 新增 `mac` / `dmg`，不改动 `wi
 - 每种架构执行 `npm run dist:mac:${arch}`：依次完成类型检查、主进程/预加载构建、渲染进程构建、electron-builder 生成 DMG
 - 使用 `file` 与 `shasum -a 256` 校验生成的 DMG
 - 以 Artifact 形式上传：`MindSpace-macOS-arm64`、`MindSpace-macOS-x64`（保留 30 天）；Artifact 为 zip 压缩包，解压后即 `.dmg`
+- 工作流本身只上传 Actions Artifact，不会自动创建 GitHub Release；当前 `v1.0.0` Release 已附带两个 DMG 附件（由维护者下载 Artifact 后发布）
 
 触发方式：
 
 1. **手动触发（推荐）**：打开 GitHub 仓库页面 → `Actions` → 左侧选择 **Build macOS DMG** → 点击 **Run workflow** → Branch 选择 `main` → 点击绿色的 **Run workflow**。注意：`workflow_dispatch` 只能触发默认分支（本仓库为 `main`）上存在的工作流文件，因此需先把包含该工作流的改动推送到 `main`。
 2. **自动触发**：推送到 `main` 且改动涉及 `electron/**`、`src/**`、`scripts/**`、`build/icon.icns`、`electron-builder.yml`、`package.json`、`package-lock.json` 或工作流文件本身时自动运行。
 
-下载 DMG：进入对应的工作流运行页面，等待 `Build macOS arm64 DMG` 与 `Build macOS x64 DMG` 两个任务都变成绿色对勾；在页面底部 **Artifacts** 区域点击 `MindSpace-macOS-arm64.zip` 或 `MindSpace-macOS-x64.zip` 下载（需登录 GitHub 账号），解压得到 `MindSpace-1.0.0-arm64.dmg` / `MindSpace-1.0.0-x64.dmg`。该工作流只上传 Actions Artifact，不会自动创建 GitHub Release。
+下载 DMG（任选其一）：
+
+1. **从 GitHub Release 直接下载（推荐，无需登录）**：打开 <https://github.com/Phylliswwang/mindspace/releases/tag/v1.0.0>，在 **Assets** 区域下载 `MindSpace-1.0.0-arm64.dmg` 或 `MindSpace-1.0.0-x64.dmg`。Release 说明中附有文件大小与 SHA-256 校验值。
+2. **从 Actions Artifact 下载**：进入对应的工作流运行页面，等待 `Build macOS arm64 DMG` 与 `Build macOS x64 DMG` 两个任务都变成绿色对勾；在页面底部 **Artifacts** 区域点击 `MindSpace-macOS-arm64.zip` 或 `MindSpace-macOS-x64.zip` 下载（需登录 GitHub 账号，Artifact 保留 30 天），解压得到 `MindSpace-1.0.0-arm64.dmg` / `MindSpace-1.0.0-x64.dmg`。
 
 ### 3.4 macOS 安装与首次启动（未签名测试版）
 
@@ -444,4 +448,4 @@ macOS 说明：现有 6 个 E2E 套件针对 Windows 的 `Ctrl` 文案与键盘�
 9. **原生对话框未纳入自动化**：见第 7 节说明。
 10. **历史与图片上限**：撤销历史上限 100 步；单张图片 ≤ 30MB、最长边超过 2560px 时自动等比缩小后内嵌；图片以 base64 存储，大量高分辨率图片会显著增大 `.mindspace` 文件体积。
 11. **无自动布局 / 无模板库**：节点位置完全由用户自由摆放，不提供一键自动排版、主题模板或云同步。
-12. **macOS 构建环境限制**：DMG 只能在 macOS 上生成（当前通过 GitHub Actions 的 `macos-latest` Runner）；Windows 本机无法直接产出或运行 macOS 构建。GitHub Actions Artifact 保留 30 天且需要登录 GitHub 下载，工作流不会自动上传到 Release。
+12. **macOS 构建环境限制**：DMG 只能在 macOS 上生成（当前通过 GitHub Actions 的 `macos-latest` Runner）；Windows 本机无法直接产出或运行 macOS 构建。GitHub Actions Artifact 保留 30 天且需要登录 GitHub 下载，工作流不会自动上传到 Release；当前 `v1.0.0` 的 DMG 已作为 Release 附件发布，过期后可从 Release 长期下载。
