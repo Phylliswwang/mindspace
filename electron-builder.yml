@@ -1,0 +1,38 @@
+appId: com.mindspace.app
+productName: MindSpace
+copyright: Copyright © 2026 MindSpace
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+  - "!node_modules/**/*"
+asar: true
+npmRebuild: false
+compression: maximum
+electronDownload:
+  mirror: https://npmmirror.com/mirrors/electron/
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  artifactName: MindSpace-Setup-${version}-x64.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: MindSpace
+  uninstallDisplayName: MindSpace ${version}
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
+  installerLanguages:
+    - zh_CN
+    - en_US
+  language: "2052"

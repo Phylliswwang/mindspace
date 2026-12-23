@@ -1,0 +1,45 @@
+{
+  "name": "mindspace",
+  "productName": "MindSpace",
+  "version": "1.0.0",
+  "description": "MindSpace — 自由画布式思维导图与知识关系编辑软件",
+  "main": "dist-electron/main.cjs",
+  "author": "MindSpace Team",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "build:electron": "node scripts/build-electron.mjs",
+    "build:renderer": "vite build",
+    "build": "npm run typecheck && npm run build:electron && npm run build:renderer",
+    "start": "electron .",
+    "icon": "node scripts/make-icon.mjs",
+    "dist": "npm run build && electron-builder --win nsis --x64",
+    "dist:dir": "npm run build && electron-builder --win --x64 --dir",
+    "test:e2e": "npm run build && node tests/e2e/run.mjs"
+  },
+  "dependencies": {
+    "@xyflow/react": "12.12.1",
+    "html-to-image": "1.11.13",
+    "immer": "11.2.15",
+    "jspdf": "3.0.4",
+    "lucide-react": "1.94.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1",
+    "png-to-ico": "3.0.2",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}
